@@ -1,0 +1,68 @@
+<div class="catalogo-topbar">
+  <div class="marca">🛒 ShopSmart</div>
+  <div class="acciones-top">
+    @if (auth.isLoggedIn()) {
+      <a class="btn btn-outline btn-sm" routerLink="/dashboard/pedidos">Mi panel</a>
+    } @else {
+      <a class="btn btn-outline btn-sm" routerLink="/login">Iniciar sesión</a>
+      <a class="btn btn-primary btn-sm" routerLink="/register">Crear cuenta</a>
+    }
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Catálogo de productos</h1>
+      <p>Explora productos tecnológicos y materiales académicos.</p>
+    </div>
+  </div>
+
+  <div class="search-bar">
+    <input
+      type="text"
+      placeholder="Buscar producto..."
+      [value]="busqueda()"
+      (input)="buscar($any($event.target).value)"
+    />
+    <select [value]="filtroCategoria()" (change)="filtrarPorCategoria($any($event.target).value)">
+      <option value="">Todas las categorías</option>
+      @for (categoria of categorias(); track categoria._id) {
+        <option [value]="categoria._id">{{ categoria.nombre }}</option>
+      }
+    </select>
+  </div>
+
+  @if (cargando()) {
+    <div class="loading-row"><span class="spinner"></span> Cargando catálogo...</div>
+  } @else if (productos().length === 0) {
+    <div class="empty-state">No se encontraron productos.</div>
+  } @else {
+    <div class="grid-productos">
+      @for (producto of productos(); track producto._id) {
+        <div class="card producto-card">
+          <a [routerLink]="['/productos', producto._id]" class="producto-imagen">
+            @if (producto.imagen) {
+              <img [src]="producto.imagen" [alt]="producto.nombre" />
+            } @else {
+              <span class="placeholder">📦</span>
+            }
+          </a>
+          <div class="producto-info">
+            <span class="producto-categoria">{{ nombreCategoria(producto) }}</span>
+            <a [routerLink]="['/productos', producto._id]" class="producto-nombre">{{ producto.nombre }}</a>
+            <span class="producto-precio">B/. {{ producto.precio | number: '1.2-2' }}</span>
+            <span class="producto-stock">{{ producto.stock > 0 ? producto.stock + ' disponibles' : 'Sin stock' }}</span>
+          </div>
+          <button
+            class="btn btn-primary btn-sm"
+            [disabled]="producto.stock === 0"
+            (click)="agregarAlCarrito(producto)"
+          >
+            Agregar al carrito
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

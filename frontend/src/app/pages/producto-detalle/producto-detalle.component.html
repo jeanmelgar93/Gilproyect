@@ -1,0 +1,79 @@
+<div class="catalogo-topbar">
+  <a routerLink="/catalogo" class="marca">← Volver al catálogo</a>
+</div>
+
+<div class="page">
+  @if (cargando()) {
+    <div class="loading-row"><span class="spinner"></span> Cargando producto...</div>
+  } @else if (!producto()) {
+    <div class="empty-state">Producto no encontrado.</div>
+  } @else {
+    <div class="detalle card">
+      <div class="detalle-imagen">
+        @if (producto()!.imagen) {
+          <img [src]="producto()!.imagen" [alt]="producto()!.nombre" />
+        } @else {
+          <span class="placeholder">📦</span>
+        }
+      </div>
+      <div class="detalle-info">
+        <span class="producto-categoria">{{ nombreCategoria(producto()!) }}</span>
+        <h1>{{ producto()!.nombre }}</h1>
+        <p>{{ producto()!.descripcion || 'Sin descripción disponible.' }}</p>
+        <span class="detalle-precio">B/. {{ producto()!.precio | number: '1.2-2' }}</span>
+        <span class="producto-stock">
+          {{ producto()!.stock > 0 ? producto()!.stock + ' unidades disponibles' : 'Sin stock' }}
+        </span>
+        <button class="btn btn-primary" [disabled]="producto()!.stock === 0" (click)="agregarAlCarrito()">
+          Agregar al carrito
+        </button>
+      </div>
+    </div>
+
+    <section class="resenas-section">
+      <h2>⭐ Reseñas</h2>
+
+      @if (auth.tieneRol('user')) {
+        <form class="card form-resena" [formGroup]="formResena" (ngSubmit)="enviarResena()">
+          <h3>Deja tu reseña</h3>
+          <p>Solo puedes reseñar productos que hayas adquirido y recibido.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="calificacion">Calificación</label>
+              <select id="calificacion" formControlName="calificacion">
+                <option [value]="5">⭐⭐⭐⭐⭐ (5)</option>
+                <option [value]="4">⭐⭐⭐⭐ (4)</option>
+                <option [value]="3">⭐⭐⭐ (3)</option>
+                <option [value]="2">⭐⭐ (2)</option>
+                <option [value]="1">⭐ (1)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="comentario">Comentario</label>
+            <textarea id="comentario" formControlName="comentario" rows="3" placeholder="Cuéntanos tu experiencia"></textarea>
+          </div>
+          <button class="btn btn-primary btn-sm" type="submit" [disabled]="enviandoResena()">
+            {{ enviandoResena() ? 'Enviando...' : 'Publicar reseña' }}
+          </button>
+        </form>
+      }
+
+      @if (resenas().length === 0) {
+        <div class="empty-state">Este producto todavía no tiene reseñas.</div>
+      } @else {
+        <div class="lista-resenas">
+          @for (resena of resenas(); track resena._id) {
+            <div class="card resena-card">
+              <div class="resena-header">
+                <strong>{{ nombreAutor(resena) }}</strong>
+                <span>{{ '⭐'.repeat(resena.calificacion) }}</span>
+              </div>
+              <p>{{ resena.comentario }}</p>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>

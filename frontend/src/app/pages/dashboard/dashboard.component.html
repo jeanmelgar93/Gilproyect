@@ -1,0 +1,32 @@
+<div class="shell">
+  <aside class="sidebar" [class.sidebar--abierto]="menuAbierto()">
+    <div class="sidebar-brand">🛒 ShopSmart</div>
+    <nav class="sidebar-nav">
+      @for (item of menu; track item.ruta) {
+        <a [routerLink]="item.ruta" routerLinkActive="activo" class="sidebar-link">
+          <span class="icono">{{ item.icono }}</span>
+          <span>{{ item.etiqueta }}</span>
+        </a>
+      }
+      <a routerLink="/catalogo" class="sidebar-link sidebar-link--secundario">
+        <span class="icono">🛍️</span>
+        <span>Ver catálogo</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="contenido">
+    <header class="topbar">
+      <button class="btn btn-outline btn-sm menu-toggle" (click)="toggleMenu()">☰</button>
+      <div class="usuario-info">
+        <span class="nombre">{{ auth.usuario()?.nombre }}</span>
+        <span class="badge" [class]="'badge-' + auth.usuario()?.rol">{{ auth.usuario()?.rol }}</span>
+        <button class="btn btn-outline btn-sm" (click)="cerrarSesion()">Salir</button>
+      </div>
+    </header>
+
+    <main class="area-router">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

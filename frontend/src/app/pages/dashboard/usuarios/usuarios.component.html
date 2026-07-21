@@ -1,0 +1,121 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>👥 Usuarios</h1>
+      <p>Administra las cuentas y los roles del sistema.</p>
+    </div>
+    <button class="btn btn-primary" (click)="abrirCrear()">+ Nuevo usuario</button>
+  </div>
+
+  <div class="search-bar">
+    <input
+      type="text"
+      placeholder="Buscar por nombre..."
+      [value]="busqueda()"
+      (input)="buscar($any($event.target).value)"
+    />
+  </div>
+
+  <div class="table-wrap">
+    @if (cargando()) {
+      <div class="loading-row"><span class="spinner"></span> Cargando usuarios...</div>
+    } @else if (usuarios().length === 0) {
+      <div class="empty-state">No hay usuarios registrados todavía.</div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (usuario of usuarios(); track usuario._id) {
+            <tr>
+              <td>{{ usuario.nombre }}</td>
+              <td>{{ usuario.email }}</td>
+              <td><span class="badge" [class]="'badge-' + usuario.rol">{{ usuario.rol }}</span></td>
+              <td>
+                <span class="badge" [class]="usuario.activo ? 'badge-pagado' : 'badge-cancelado'">
+                  {{ usuario.activo ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td>
+                <div class="actions-cell">
+                  <button class="btn btn-outline btn-sm" (click)="abrirEditar(usuario)">Editar</button>
+                  <button
+                    class="btn btn-danger btn-sm"
+                    [disabled]="usuario._id === auth.usuario()?.id"
+                    (click)="eliminar(usuario)"
+                  >
+                    Eliminar
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+@if (modalAbierto()) {
+  <div class="modal-overlay" (click)="cerrarModal()">
+    <form class="modal-card" [formGroup]="form" (ngSubmit)="guardar()" (click)="$event.stopPropagation()">
+      <h2>{{ editando() ? 'Editar usuario' : 'Nuevo usuario' }}</h2>
+
+      <div class="field">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" type="text" formControlName="nombre" placeholder="Nombre completo" />
+        @if (form.controls.nombre.invalid && form.controls.nombre.touched) {
+          <span class="field-error">El nombre es obligatorio (mín. 2 caracteres)</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" formControlName="email" placeholder="correo@ejemplo.com" />
+        @if (form.controls.email.invalid && form.controls.email.touched) {
+          <span class="field-error">Ingresa un email válido</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Contraseña {{ editando() ? '(dejar vacío para no cambiarla)' : '' }}</label>
+        <input id="password" type="password" formControlName="password" placeholder="Mínimo 6 caracteres" />
+        @if (form.controls.password.invalid && form.controls.password.touched) {
+          <span class="field-error">Mínimo 6 caracteres</span>
+        }
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="rol">Rol</label>
+          <select id="rol" formControlName="rol">
+            <option value="user">user</option>
+            <option value="admin">admin</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="activo">Estado</label>
+          <select id="activo" formControlName="activo">
+            <option [value]="true">Activo</option>
+            <option [value]="false">Inactivo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" (click)="cerrarModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+    </form>
+  </div>
+}

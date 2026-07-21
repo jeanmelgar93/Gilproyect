@@ -1,0 +1,54 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>💳 {{ auth.tieneRol('admin') ? 'Todos los pagos' : 'Mis pagos' }}</h1>
+      <p>Historial de pagos registrados por pedido.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    @if (cargando()) {
+      <div class="loading-row"><span class="spinner"></span> Cargando pagos...</div>
+    } @else if (pagos().length === 0) {
+      <div class="empty-state">Todavía no hay pagos registrados.</div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Pedido</th>
+            <th>Método</th>
+            <th>Monto</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            @if (auth.tieneRol('admin')) {
+              <th>Acciones</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (pago of pagos(); track pago._id) {
+            <tr>
+              <td>#{{ idPedido(pago) }}</td>
+              <td>{{ pago.metodo }}</td>
+              <td>B/. {{ pago.monto | number: '1.2-2' }}</td>
+              <td>{{ pago.createdAt | date: 'short' }}</td>
+              <td><span class="badge" [class]="'badge-' + pago.estado.toLowerCase()">{{ pago.estado }}</span></td>
+              @if (auth.tieneRol('admin')) {
+                <td>
+                  <div class="actions-cell">
+                    <select class="btn-sm" [ngModel]="pago.estado" (ngModelChange)="cambiarEstado(pago, $event)">
+                      @for (estado of estados; track estado) {
+                        <option [value]="estado">{{ estado }}</option>
+                      }
+                    </select>
+                    <button class="btn btn-danger btn-sm" (click)="eliminar(pago)">Eliminar</button>
+                  </div>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

@@ -1,0 +1,12 @@
+@if (confirm.estado().visible) {
+  <div class="overlay" (click)="confirm.responder(false)">
+    <div class="dialog" (click)="$event.stopPropagation()">
+      <h3>{{ confirm.estado().titulo }}</h3>
+      <p>{{ confirm.estado().mensaje }}</p>
+      <div class="acciones">
+        <button class="btn btn-outline" (click)="confirm.responder(false)">Cancelar</button>
+        <button class="btn btn-danger" (click)="confirm.responder(true)">Confirmar</button>
+      </div>
+    </div>
+  </div>
+}

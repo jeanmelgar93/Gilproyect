@@ -1,0 +1,78 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>🏷️ Categorías</h1>
+      <p>Organiza el catálogo de productos por categoría.</p>
+    </div>
+    <button class="btn btn-primary" (click)="abrirCrear()">+ Nueva categoría</button>
+  </div>
+
+  <div class="search-bar">
+    <input
+      type="text"
+      placeholder="Buscar por nombre..."
+      [value]="busqueda()"
+      (input)="buscar($any($event.target).value)"
+    />
+  </div>
+
+  <div class="table-wrap">
+    @if (cargando()) {
+      <div class="loading-row"><span class="spinner"></span> Cargando categorías...</div>
+    } @else if (categorias().length === 0) {
+      <div class="empty-state">No hay categorías registradas todavía.</div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (categoria of categorias(); track categoria._id) {
+            <tr>
+              <td>{{ categoria.nombre }}</td>
+              <td>{{ categoria.descripcion || '—' }}</td>
+              <td>
+                <div class="actions-cell">
+                  <button class="btn btn-outline btn-sm" (click)="abrirEditar(categoria)">Editar</button>
+                  <button class="btn btn-danger btn-sm" (click)="eliminar(categoria)">Eliminar</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+@if (modalAbierto()) {
+  <div class="modal-overlay" (click)="cerrarModal()">
+    <form class="modal-card" [formGroup]="form" (ngSubmit)="guardar()" (click)="$event.stopPropagation()">
+      <h2>{{ editando() ? 'Editar categoría' : 'Nueva categoría' }}</h2>
+
+      <div class="field">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" type="text" formControlName="nombre" placeholder="Ej. Computadoras Portátiles" />
+        @if (form.controls.nombre.invalid && form.controls.nombre.touched) {
+          <span class="field-error">El nombre es obligatorio (mín. 2 caracteres)</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="descripcion">Descripción</label>
+        <textarea id="descripcion" formControlName="descripcion" rows="3" placeholder="Opcional"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" (click)="cerrarModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+    </form>
+  </div>
+}

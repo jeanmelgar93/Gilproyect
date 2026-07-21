@@ -1,0 +1,7 @@
+<div class="toast-container">
+  @for (m of toast.mensajes(); track m.id) {
+    <div class="toast" [class]="'toast--' + m.tipo" (click)="toast.cerrar(m.id)">
+      {{ m.texto }}
+    </div>
+  }
+</div>

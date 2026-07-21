@@ -1,0 +1,63 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>🛒 Mi carrito</h1>
+      <p>Revisa tus productos antes de confirmar la compra.</p>
+    </div>
+    <a class="btn btn-outline btn-sm" routerLink="/catalogo">+ Seguir comprando</a>
+  </div>
+
+  @if (cargando()) {
+    <div class="loading-row"><span class="spinner"></span> Cargando carrito...</div>
+  } @else if (!carrito() || carrito()!.productos.length === 0) {
+    <div class="empty-state">
+      Tu carrito está vacío. <a routerLink="/catalogo">Ir al catálogo</a>
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Precio</th>
+            <th>Cantidad</th>
+            <th>Subtotal</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of carrito()!.productos; track producto(item)._id) {
+            <tr>
+              <td>{{ producto(item).nombre }}</td>
+              <td>B/. {{ precio(item) | number: '1.2-2' }}</td>
+              <td>
+                <div class="cantidad-control">
+                  <button class="btn btn-outline btn-sm" (click)="cambiarCantidad(item, item.cantidad - 1)">-</button>
+                  <span>{{ item.cantidad }}</span>
+                  <button class="btn btn-outline btn-sm" (click)="cambiarCantidad(item, item.cantidad + 1)">+</button>
+                </div>
+              </td>
+              <td>B/. {{ precio(item) * item.cantidad | number: '1.2-2' }}</td>
+              <td>
+                <button class="btn btn-danger btn-sm" (click)="quitar(item)">Quitar</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="resumen-carrito card">
+      <div>
+        <button class="btn btn-outline btn-sm" (click)="vaciar()">Vaciar carrito</button>
+      </div>
+      <div class="total-info">
+        <span>Total</span>
+        <strong>B/. {{ total() | number: '1.2-2' }}</strong>
+        <button class="btn btn-primary" [disabled]="confirmando()" (click)="confirmarCompra()">
+          {{ confirmando() ? 'Procesando...' : 'Confirmar compra' }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,98 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>⭐ Reseñas</h1>
+      <p>Opiniones de los clientes sobre los productos.</p>
+    </div>
+    @if (auth.tieneRol('user')) {
+      <button class="btn btn-primary" [disabled]="productosComprados().length === 0" (click)="abrirCrear()">
+        + Nueva reseña
+      </button>
+    }
+  </div>
+
+  @if (auth.tieneRol('user') && productosComprados().length === 0) {
+    <p class="empty-state">Aún no tienes productos adquiridos para reseñar.</p>
+  }
+
+  <div class="table-wrap">
+    @if (cargando()) {
+      <div class="loading-row"><span class="spinner"></span> Cargando reseñas...</div>
+    } @else if (resenas().length === 0) {
+      <div class="empty-state">Todavía no hay reseñas registradas.</div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Autor</th>
+            <th>Calificación</th>
+            <th>Comentario</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (resena of resenas(); track resena._id) {
+            <tr>
+              <td>{{ nombreProducto(resena) }}</td>
+              <td>{{ nombreAutor(resena) }}</td>
+              <td>{{ '⭐'.repeat(resena.calificacion) }}</td>
+              <td>{{ resena.comentario }}</td>
+              <td>
+                @if (puedeGestionar(resena)) {
+                  <div class="actions-cell">
+                    <button class="btn btn-outline btn-sm" (click)="abrirEditar(resena)">Editar</button>
+                    <button class="btn btn-danger btn-sm" (click)="eliminar(resena)">Eliminar</button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+@if (modalAbierto()) {
+  <div class="modal-overlay" (click)="cerrarModal()">
+    <form class="modal-card" [formGroup]="form" (ngSubmit)="guardar()" (click)="$event.stopPropagation()">
+      <h2>{{ editando() ? 'Editar reseña' : 'Nueva reseña' }}</h2>
+
+      @if (!editando()) {
+        <div class="field">
+          <label for="productoId">Producto</label>
+          <select id="productoId" formControlName="productoId">
+            <option value="" disabled>Selecciona un producto adquirido</option>
+            @for (producto of productosComprados(); track producto.id) {
+              <option [value]="producto.id">{{ producto.nombre }}</option>
+            }
+          </select>
+        </div>
+      }
+
+      <div class="field">
+        <label for="calificacion">Calificación</label>
+        <select id="calificacion" formControlName="calificacion">
+          <option [value]="5">⭐⭐⭐⭐⭐ (5)</option>
+          <option [value]="4">⭐⭐⭐⭐ (4)</option>
+          <option [value]="3">⭐⭐⭐ (3)</option>
+          <option [value]="2">⭐⭐ (2)</option>
+          <option [value]="1">⭐ (1)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="comentario">Comentario</label>
+        <textarea id="comentario" formControlName="comentario" rows="3"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" (click)="cerrarModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+    </form>
+  </div>
+}

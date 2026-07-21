@@ -1,0 +1,130 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>📦 Productos</h1>
+      <p>Administra el catálogo, precios e inventario.</p>
+    </div>
+    <button class="btn btn-primary" (click)="abrirCrear()">+ Nuevo producto</button>
+  </div>
+
+  <div class="search-bar">
+    <input
+      type="text"
+      placeholder="Buscar por nombre..."
+      [value]="busqueda()"
+      (input)="buscar($any($event.target).value)"
+    />
+    <select [value]="filtroCategoria()" (change)="filtrarPorCategoria($any($event.target).value)">
+      <option value="">Todas las categorías</option>
+      @for (categoria of categorias(); track categoria._id) {
+        <option [value]="categoria._id">{{ categoria.nombre }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    @if (cargando()) {
+      <div class="loading-row"><span class="spinner"></span> Cargando productos...</div>
+    } @else if (productos().length === 0) {
+      <div class="empty-state">No hay productos registrados todavía.</div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (producto of productos(); track producto._id) {
+            <tr>
+              <td>{{ producto.nombre }}</td>
+              <td>{{ nombreCategoria(producto) }}</td>
+              <td>{{ producto.precio | number: '1.2-2' }}</td>
+              <td>{{ producto.stock }}</td>
+              <td>
+                <span class="badge" [class]="producto.activo ? 'badge-pagado' : 'badge-cancelado'">
+                  {{ producto.activo ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td>
+                <div class="actions-cell">
+                  <button class="btn btn-outline btn-sm" (click)="abrirEditar(producto)">Editar</button>
+                  <button class="btn btn-danger btn-sm" (click)="eliminar(producto)">Eliminar</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+@if (modalAbierto()) {
+  <div class="modal-overlay" (click)="cerrarModal()">
+    <form class="modal-card" [formGroup]="form" (ngSubmit)="guardar()" (click)="$event.stopPropagation()">
+      <h2>{{ editando() ? 'Editar producto' : 'Nuevo producto' }}</h2>
+
+      <div class="field">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" type="text" formControlName="nombre" placeholder="Ej. Laptop Lenovo" />
+        @if (form.controls.nombre.invalid && form.controls.nombre.touched) {
+          <span class="field-error">El nombre es obligatorio (mín. 2 caracteres)</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="descripcion">Descripción</label>
+        <textarea id="descripcion" formControlName="descripcion" rows="3" placeholder="Opcional"></textarea>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="precio">Precio</label>
+          <input id="precio" type="number" step="0.01" min="0.01" formControlName="precio" />
+          @if (form.controls.precio.invalid && form.controls.precio.touched) {
+            <span class="field-error">El precio debe ser mayor a 0</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="stock">Stock</label>
+          <input id="stock" type="number" min="0" formControlName="stock" />
+          @if (form.controls.stock.invalid && form.controls.stock.touched) {
+            <span class="field-error">El stock no puede ser negativo</span>
+          }
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="categoria">Categoría</label>
+        <select id="categoria" formControlName="categoria">
+          <option value="" disabled>Selecciona una categoría</option>
+          @for (categoria of categorias(); track categoria._id) {
+            <option [value]="categoria._id">{{ categoria.nombre }}</option>
+          }
+        </select>
+        @if (form.controls.categoria.invalid && form.controls.categoria.touched) {
+          <span class="field-error">Selecciona una categoría</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="imagen">URL de imagen</label>
+        <input id="imagen" type="text" formControlName="imagen" placeholder="https://... (opcional)" />
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" (click)="cerrarModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+    </form>
+  </div>
+}
