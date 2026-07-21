@@ -1,0 +1,16 @@
+version: "3.8"
+
+# Entorno de desarrollo local. Levanta un MongoDB accesible en mongodb://127.0.0.1:27017/shopsmart
+# tal como espera backend/.env. Para producción se usa MongoDB Atlas (ver README.md).
+services:
+  mongo:
+    image: mongo:7
+    container_name: shopsmart-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - shopsmart-mongo-data:/data/db
+
+volumes:
+  shopsmart-mongo-data:
